@@ -37,6 +37,11 @@ namespace Project.Scripts.IAP_shop.ShopCellView.PackCellView
             PlayerPrefs.Save();
         }
 
+        public static void ResetFreeClaim(CoinPackData data)
+        {
+            PlayerPrefs.DeleteKey(FreeClaimedKeyPrefix + data.id);
+        }
+
         // Without store billing a Buy pack behaves like a Free pack
         private static OfferType EffectiveOffer(CoinPackData data)
         {

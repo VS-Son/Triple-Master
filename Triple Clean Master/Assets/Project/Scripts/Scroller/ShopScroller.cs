@@ -19,7 +19,6 @@ namespace Project.Scripts.Scroller
         private List<ShopItemDataBase> _allItemsOriginal = new();
         private const string PurchasedKeyPrefix = "ShopPurchased_";
 
-        [ContextMenu(nameof(RefundPurchased))]
         private void Start()
         {
             OnInit();
@@ -27,20 +26,33 @@ namespace Project.Scripts.Scroller
             UpdatePurchasedNonConsumable();
         }
 
-        // The ScriptableObject is not saved on device, so the purchased state lives in PlayerPrefs per item id
+        // The ScriptableObject is not saved on device, so the purchased state lives in PlayerPrefs per pack id
+        // (e.g. "ShopPurchased_starter_pack"). Only one-time packs are stored; coin packs can be bought again.
         private static string PurchasedKey(ShopItemDataBase item) => PurchasedKeyPrefix + item.id;
+
+        private static bool IsOneTime(ShopItemDataBase item) => item.PurchaseType == PurchaseType.NonConsumable;
 
         private static void LoadPurchasedState(IEnumerable<ShopItemDataBase> items)
         {
             foreach (var item in items)
             {
-                item.isPurchase = PlayerPrefs.GetInt(PurchasedKey(item), 0) == 1;
+                if (IsOneTime(item))
+                {
+                    item.isPurchase = PlayerPrefs.GetInt(PurchasedKey(item), 0) == 1;
+                }
+                else
+                {
+                    item.isPurchase = false;
+                    PlayerPrefs.DeleteKey(PurchasedKey(item));
+                }
             }
         }
 
         private static void SavePurchasedState(ShopItemDataBase item)
         {
-            PlayerPrefs.SetInt(PurchasedKey(item), item.isPurchase ? 1 : 0);
+            if (!IsOneTime(item)) return;
+            if (item.isPurchase) PlayerPrefs.SetInt(PurchasedKey(item), 1);
+            else PlayerPrefs.DeleteKey(PurchasedKey(item));
             PlayerPrefs.Save();
         }
 
@@ -147,13 +159,16 @@ namespace Project.Scripts.Scroller
             scroller.ReloadData();
         }
 
+        [ContextMenu(nameof(RefundPurchased))]
         public void RefundPurchased()
         {
-            foreach (var item in _allItems)
+            foreach (var item in _allItemsOriginal)
             {
                 item.isPurchase = false;
-                SavePurchasedState(item);
+                PlayerPrefs.DeleteKey(PurchasedKey(item));
+                if (item is CoinPackData coin) CoinPackCellView.ResetFreeClaim(coin);
             }
+            PlayerPrefs.Save();
 
             _allItems = new List<ShopItemDataBase>(_allItemsOriginal);
 
