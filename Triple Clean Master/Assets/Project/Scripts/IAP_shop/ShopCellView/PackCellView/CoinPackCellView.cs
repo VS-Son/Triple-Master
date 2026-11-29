@@ -37,16 +37,23 @@ namespace Project.Scripts.IAP_shop.ShopCellView.PackCellView
             PlayerPrefs.Save();
         }
 
+        // Without store billing a Buy pack behaves like a Free pack
+        private static OfferType EffectiveOffer(CoinPackData data)
+        {
+            return data.offerType == OfferType.Buy && !ShopSettings.IapEnabled ? OfferType.Free : data.offerType;
+        }
+
         private static bool NeedsAd(CoinPackData data)
         {
-            return data.offerType == OfferType.Ads || (data.offerType == OfferType.Free && IsFreeClaimed(data));
+            var offer = EffectiveOffer(data);
+            return offer == OfferType.Ads || (offer == OfferType.Free && IsFreeClaimed(data));
         }
 
         public void OnPurchasing(ShopItemDataBase database)
         {
             if (database is not CoinPackData coinPackData || !id.Equals(coinPackData.id)) return;
 
-            switch (coinPackData.offerType)
+            switch (EffectiveOffer(coinPackData))
             {
                 case OfferType.Buy:
                     PlayerInventoryManager.AddCoin(coinPackData.coin);
@@ -59,7 +66,7 @@ namespace Project.Scripts.IAP_shop.ShopCellView.PackCellView
                     break;
 
                 default:
-                    AdsManager.ShowRewarded(
+                    AdsManager.ShowRewarded(AdPlacement.Shop,
                         onRewarded: () => PlayerInventoryManager.AddCoin(coinPackData.coin),
                         onFailed: () => ToastMessage.ShowMessage(MessageConstants.MessageAdsNotReady));
                     break;
@@ -83,8 +90,8 @@ namespace Project.Scripts.IAP_shop.ShopCellView.PackCellView
         private void UpdatePriceText()
         {
             if (_data == null) return;
-            if (_data.offerType == OfferType.Buy) priceText.text = $"{_data.price:N0}₫";
-            else priceText.text = NeedsAd(_data) ? "Watch Ad" : "FREE!";
+            if (EffectiveOffer(_data) == OfferType.Buy) priceText.text = $"{_data.price:N0}₫";
+            else priceText.text = NeedsAd(_data) ? ShopSettings.WatchAdLabel : ShopSettings.FreeLabel;
         }
 
         public ShopItemDataBase Data()

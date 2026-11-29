@@ -79,7 +79,7 @@ MonoBehaviour:
     price: 122000
     isPurchase: 0
     offerType: 0
-  - id: coin_medium
+  - id: coin_large
     name: 
     icon: {fileID: 21300000, guid: 3fc30190ec431974589fbc41ce6b420e, type: 3}
     coin: 920

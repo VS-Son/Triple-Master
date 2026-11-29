@@ -57,7 +57,7 @@ namespace Project.Scripts.IAP_shop.ShopCellView.PackCellView
                 textDescription.text = data.description;
                 iconAds.sprite = data.icon;
                 isPurchased = data.isPurchase;
-                priceText.text =!isPurchased? $"{data.price:N0}₫" : "Purchased";
+                priceText.text = !isPurchased ? ShopSettings.PriceLabel(data.price) : ShopSettings.PurchasedLabel;
                 PurchaseButtonState.Apply(purchaseButton, priceText, _normalButtonSprite, purchasedButtonSprite, isPurchased);
 
             }

@@ -156,7 +156,7 @@ namespace Project.Scripts.UI.Screen
             }
             else
             {
-                AdsManager.ShowRewarded(
+                AdsManager.ShowRewarded(AdPlacement.Booster,
                     onRewarded: () =>
                     {
                         if (!isActiveAndEnabled) return;

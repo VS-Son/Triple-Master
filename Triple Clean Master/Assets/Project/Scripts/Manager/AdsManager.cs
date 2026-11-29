@@ -1,18 +1,26 @@
 using System;
+using System.Collections.Generic;
 using Unity.Services.LevelPlay;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.Serialization;
 
 namespace Project.Scripts.Manager
 {
+    public enum AdPlacement { Booster, Revive, Shop }
+
     public class AdsManager : Singleton<AdsManager>
     {
-        [SerializeField] private string appKey;
-        [SerializeField] private string rewardedAdUnitId;
+        [SerializeField] private string appKey = "2a01ae3a5";
+        [FormerlySerializedAs("rewardedAdUnitId")]
+        [SerializeField] private string boosterAdUnitId = "guz290c8g7i3gg35";
+        [SerializeField] private string reviveAdUnitId = "ly3o8079z3bbg6pb";
+        [SerializeField] private string shopAdUnitId = "khoaieucjdc02lx3";
 
         private const float RewardGraceTime = 1.5f;
         private const float RewardDelayAfterClose = 0.2f;
 
+        private readonly Dictionary<AdPlacement, LevelPlayRewardedAd> _rewardedAds = new();
         private LevelPlayRewardedAd _rewardedAd;
         private Action _onRewarded;
         private Action _onFailed;
@@ -36,17 +44,28 @@ namespace Project.Scripts.Manager
             LevelPlay.OnInitSuccess -= OnInitSuccess;
             LevelPlay.OnInitFailed -= OnInitFailed;
             SetInputBlocked(false);
-            _rewardedAd?.DestroyAd();
+            foreach (var ad in _rewardedAds.Values) ad.DestroyAd();
+            _rewardedAds.Clear();
         }
 
         private void OnInitSuccess(LevelPlayConfiguration config)
         {
-            _rewardedAd = new LevelPlayRewardedAd(rewardedAdUnitId);
-            _rewardedAd.OnAdRewarded += OnAdRewarded;
-            _rewardedAd.OnAdClosed += OnAdClosed;
-            _rewardedAd.OnAdDisplayFailed += OnAdDisplayFailed;
-            _rewardedAd.OnAdLoadFailed += error => Debug.LogWarning($"[Ads] Rewarded load failed: {error}");
-            _rewardedAd.LoadAd();
+            CreateRewardedAd(AdPlacement.Booster, boosterAdUnitId);
+            CreateRewardedAd(AdPlacement.Revive, reviveAdUnitId);
+            CreateRewardedAd(AdPlacement.Shop, shopAdUnitId);
+        }
+
+        private void CreateRewardedAd(AdPlacement placement, string adUnitId)
+        {
+            if (string.IsNullOrEmpty(adUnitId) || _rewardedAds.ContainsKey(placement)) return;
+            var ad = new LevelPlayRewardedAd(adUnitId);
+            // Only one ad is shown at a time, so all placements share the same result flags
+            ad.OnAdRewarded += OnAdRewarded;
+            ad.OnAdClosed += OnAdClosed;
+            ad.OnAdDisplayFailed += OnAdDisplayFailed;
+            ad.OnAdLoadFailed += error => Debug.LogWarning($"[Ads] Rewarded {placement} load failed: {error}");
+            _rewardedAds[placement] = ad;
+            ad.LoadAd();
         }
 
         private void OnInitFailed(LevelPlayInitError error)
@@ -54,12 +73,12 @@ namespace Project.Scripts.Manager
             Debug.LogWarning($"[Ads] LevelPlay init failed: {error}");
         }
 
-        public static void ShowRewarded(Action onRewarded, Action onFailed = null, Action onCancel = null)
+        public static void ShowRewarded(AdPlacement placement, Action onRewarded, Action onFailed = null, Action onCancel = null)
         {
             var instance = Instance;
             if (instance._isShowing) return;
 
-            var ad = instance._rewardedAd;
+            instance._rewardedAds.TryGetValue(placement, out var ad);
             if (ad == null || !ad.IsAdReady())
             {
                 onFailed?.Invoke();
@@ -75,6 +94,7 @@ namespace Project.Scripts.Manager
             instance._onRewarded = onRewarded;
             instance._onFailed = onFailed;
             instance._onCancel = onCancel;
+            instance._rewardedAd = ad;
             instance.SetInputBlocked(true);
             ad.ShowAd();
         }

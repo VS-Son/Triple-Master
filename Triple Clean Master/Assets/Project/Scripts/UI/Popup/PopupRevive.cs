@@ -32,7 +32,7 @@ namespace Project.Scripts.UI.Screen
         public void OnRevive()
         {
             AudioManager.Instance.PlaySfx(AudioConstants.HighPitchDefault);
-            AdsManager.ShowRewarded(
+            AdsManager.ShowRewarded(AdPlacement.Revive,
                 onRewarded: Revive,
                 onFailed: () => ToastMessage.ShowMessage(MessageConstants.MessageAdsNotReady));
         }
