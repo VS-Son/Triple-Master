@@ -39,7 +39,14 @@ namespace Project.Scripts.UI.Screen
 
         private void OnEnable()
         {
-            //LoadCountProgression();
+            CoinEffect.OnCompleteGoal += OnCompleteGoal;
+        }
+
+        // UIManager instantiates the prefab active (OnEnable fires once) and then opens it (OnEnable fires again),
+        // so progression must advance here, where it runs exactly once per opening.
+        protected override void OnOpened()
+        {
+            LoadCountProgression();
             HideNextButton(false);
             textNext.text = "Level " + ( GameplayManager.CurrentLevel + 1);
             OnActiveStatus?.Invoke(false);
@@ -51,9 +58,6 @@ namespace Project.Scripts.UI.Screen
 
             }
             ProgressionFill();
-            CoinEffect.OnCompleteGoal += OnCompleteGoal;
-
-
         }
 
         private void OnDisable()
@@ -69,6 +73,7 @@ namespace Project.Scripts.UI.Screen
 
         private void ProgressionFill()
         {
+            if (giftProgression >= 4) giftProgression = 0;
             progressionFill.value = giftProgression/4f;
             giftProgression = Mathf.Min(giftProgression + 1, 4);
             SaveCountProgression();
@@ -104,6 +109,7 @@ namespace Project.Scripts.UI.Screen
                 StartCoroutine(OpenRewardGift());
                 progressionFill.value = 0.5f;
                 giftProgression = 0;
+                SaveCountProgression();
                 textProgression.text = $"Provence {giftProgression}/4";
 
             }
@@ -166,7 +172,7 @@ namespace Project.Scripts.UI.Screen
 
         private void LoadCountProgression()
         {
-            giftProgression = PlayerPrefs.GetInt(ProgressionKey);
+            giftProgression = PlayerPrefs.GetInt(ProgressionKey, giftProgression);
         }
 
         private void SaveCountProgression()
