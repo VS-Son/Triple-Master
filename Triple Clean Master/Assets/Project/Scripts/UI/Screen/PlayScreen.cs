@@ -83,6 +83,7 @@ namespace Project.Scripts.UI.Screen
 
         public void Undo()
         {
+            AudioManager.Instance.PlaySfx(AudioConstants.HighPitchDefault);
             if (GameplayManager.IsUndoUnlocked)
             {
                 if (undo.IsDisplay(TypeBooster.Undo))
@@ -105,7 +106,8 @@ namespace Project.Scripts.UI.Screen
 
         public void MagicWand()
         {
-            
+            AudioManager.Instance.PlaySfx(AudioConstants.HighPitchDefault);
+
             if (GameplayManager.IsMagicWandUnlocked )
             {
                 if (!BoardCollectTile.IsMatching && magicWand.IsDisplay(TypeBooster.MagicWand))
@@ -126,6 +128,8 @@ namespace Project.Scripts.UI.Screen
 
         public void OnShuffle()
         {
+            AudioManager.Instance.PlaySfx(AudioConstants.HighPitchDefault);
+
             if (GameplayManager.IsShuffleUnlocked)
             {
                 if (!TileManager.IsCompleteShuffle && shuffle.IsDisplay(TypeBooster.Shuffle))

@@ -98,6 +98,7 @@ namespace Project.Scripts.TileMatch.Board
                 if (CheckShowRevive())
                 {
                     UIManager.OpenPopup<PopupRevive>(PopupType.Revive);
+                    UIManager.CloseUI<StatusBar>(CommonUIType.StatusBar);
                 }
                 else
                 {
@@ -260,7 +261,7 @@ namespace Project.Scripts.TileMatch.Board
         private const float ClearStagger = 0.07f;
         private const float ClearPopScale = 1.12f;
         private readonly HashSet<Tile> _mergingTiles = new();
-
+       // public static event Action DisplayNextScreen;
         private IEnumerator SequentialClearAnimation(List<Tile> tiles)
         {
             Sequence seq = DOTween.Sequence();

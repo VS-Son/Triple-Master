@@ -270,15 +270,29 @@ namespace Project.Scripts.Manager
                 ui.Close();
             }
         }
+        public static void CloseUI<T>(CommonUIType commonUIType) where T : UICommon
+        {
+            if (CommonCache.TryGetValue(commonUIType, out var ui) && IsOpened(commonUIType))
+            {
+                ui.Close();
+            }
+        }
 
         private static bool IsOpened(ScreenType screenType)
         {
             return IsLoaded(screenType) && ScreenCache[screenType].gameObject.activeInHierarchy;
         }
-
+        private static bool IsOpened(CommonUIType commonUIType)
+        {
+            return IsLoaded(commonUIType) && CommonCache[commonUIType].gameObject.activeInHierarchy;
+        }
         private static bool IsLoaded(ScreenType screenType)
         {
             return ScreenCache.ContainsKey(screenType) && ScreenCache[screenType] != null;
+        }
+        private static bool IsLoaded(CommonUIType commonType)
+        {
+            return CommonCache.ContainsKey(commonType) && CommonCache[commonType] != null;
         }
 
         public static T GetUI<T>(ScreenType screenType) where T : UIScreen

@@ -11,6 +11,8 @@ namespace Project.Scripts.UI
 
         public static ScreenType CurrentScreen => _currentScreen;
         public static ScreenType PreviousScreen => _previousScreen;
+        
+        
 
         private void Start()
         {

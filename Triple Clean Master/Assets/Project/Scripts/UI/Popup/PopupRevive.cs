@@ -32,9 +32,7 @@ namespace Project.Scripts.UI.Screen
         public void OnRevive()
         {
             AudioManager.Instance.PlaySfx(AudioConstants.HighPitchDefault);
-            AdsManager.ShowRewarded(AdPlacement.Revive,
-                onRewarded: Revive,
-                onFailed: () => ToastMessage.ShowMessage(MessageConstants.MessageAdsNotReady));
+            AdsManager.ShowRewarded(AdPlacement.Revive, onRewarded: Revive, onFailed: () => ToastMessage.ShowMessage(MessageConstants.MessageAdsNotReady));
         }
 
         private void Revive()
@@ -42,6 +40,7 @@ namespace Project.Scripts.UI.Screen
             if (!gameObject.activeInHierarchy) return;
             BoardCollectTile.Instance.UndoTile(5);
             StatusBar.Source = ShopOpenSource.Gameplay;
+            UIManager.OpenCommon<StatusBar>(CommonUIType.StatusBar);
             Close();
             SetScale();
         }
@@ -53,6 +52,7 @@ namespace Project.Scripts.UI.Screen
             BoardCollectTile.Instance.ResetBoard();
             TileManager.Instance.ResetTiles();
             StatusBar.Source = ShopOpenSource.Gameplay;
+            UIManager.OpenCommon<StatusBar>(CommonUIType.StatusBar);
             Close();
             SetScale();
 
